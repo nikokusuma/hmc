@@ -7,6 +7,7 @@ on:
       - 'index.html'
       - 'manifest.webmanifest'
       - 'icon-*.png'
+      - 'les2/**'
       - 'apk/**'
       - '.github/workflows/build-apk.yml'
   push:
@@ -15,6 +16,7 @@ on:
       - 'index.html'
       - 'manifest.webmanifest'
       - 'icon-*.png'
+      - 'les2/**'
       - 'apk/**'
       - '.github/workflows/build-apk.yml'
 
@@ -28,6 +30,20 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - web: .
+            app_id: com.hmc.jadwalles
+            app_name: Jadwal Les
+            berkas: JadwalLes.apk
+            tag: apk-latest
+          - web: les2
+            app_id: com.hmc.jadwalles2
+            app_name: Jadwal Les 2
+            berkas: JadwalLes2.apk
+            tag: apk2-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -43,7 +59,9 @@ jobs:
       - name: Salin aplikasi web ke proyek APK
         run: |
           mkdir -p apk/www
-          cp index.html manifest.webmanifest icon-192.png icon-512.png icon-512-maskable.png apple-touch-icon.png apk/www/
+          cp "${{ matrix.web }}/index.html" "${{ matrix.web }}/manifest.webmanifest" "${{ matrix.web }}/icon-192.png" "${{ matrix.web }}/icon-512.png" "${{ matrix.web }}/icon-512-maskable.png" "${{ matrix.web }}/apple-touch-icon.png" apk/www/
+          sed -i 's/"appId": "[^"]*"/"appId": "${{ matrix.app_id }}"/; s/"appName": "[^"]*"/"appName": "${{ matrix.app_name }}"/' apk/capacitor.config.json
+          cat apk/capacitor.config.json
 
       - name: Pasang dependensi dan buat proyek Android
         working-directory: apk
@@ -51,7 +69,7 @@ jobs:
           npm install --no-audit --no-fund
           npx cap add android
           pip install --quiet pillow
-          python3 ikon.py ../icon-512.png android
+          python3 ikon.py "../${{ matrix.web }}/icon-512.png" android
           npx cap sync android
 
       - name: Kunci tanda tangan tetap (opsional)
@@ -71,20 +89,20 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Beri nama berkas
-        run: cp apk/android/app/build/outputs/apk/debug/app-debug.apk JadwalLes.apk
+        run: cp apk/android/app/build/outputs/apk/debug/app-debug.apk "${{ matrix.berkas }}"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: JadwalLes-apk
-          path: JadwalLes.apk
+          name: ${{ matrix.tag }}
+          path: ${{ matrix.berkas }}
 
       - name: Terbitkan ke Releases (apk-latest)
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete apk-latest --cleanup-tag --yes || true
-          gh release create apk-latest JadwalLes.apk \
+          gh release delete "${{ matrix.tag }}" --cleanup-tag --yes || true
+          gh release create "${{ matrix.tag }}" "${{ matrix.berkas }}" \
             --target "${{ github.sha }}" \
-            --title "Jadwal Les (APK terbaru)" \
-            --notes "APK versi terbaru, dibuat otomatis dari commit ${{ github.sha }}. Unduh JadwalLes.apk di bawah, lalu pasang di HP."
+            --title "${{ matrix.app_name }} (APK terbaru)" \
+            --notes "APK versi terbaru, dibuat otomatis dari commit ${{ github.sha }}. Unduh ${{ matrix.berkas }} di bawah, lalu pasang di HP."
