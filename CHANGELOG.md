@@ -1,5 +1,9 @@
 # Riwayat versi Jadwal Les
 
+## 1.2.0 (29 Nov 2026)
+- Jadwal Les 2: salinan terpisah di `les2/` dengan tabel `jl2_*` dan akun login sendiri (tidak bercampur dengan data lama), plus APK kedua.
+- Akun Jadwal Les 2 tidak bisa membaca data lama, dan sebaliknya.
+
 ## 1.1.0 (28 Nov 2026)
 - Laporan: klik nama siswa untuk melihat detail hari les bulan itu.
 - Perbaikan hak akses tabel database (migrasi `jadwal_les_6_hak_akses_tabel`).

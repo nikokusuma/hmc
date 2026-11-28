@@ -28,3 +28,10 @@ Workflow `.github/workflows/build-apk.yml` membuat APK dengan Capacitor.
 - Hasilnya ada di **Releases → Jadwal Les (APK terbaru)**, berkas `JadwalLes.apk`. Pasang di HP (izinkan pemasangan dari sumber lain).
 - APK memuat salinan `index.html` saat dibuat. Bila `index.html` berubah, build ulang lalu pasang APK baru.
 - Kunci tanda tangan dibuat baru tiap build, sehingga memasang di atas versi lama bisa gagal. Hapus aplikasi lama dulu (data aman di Supabase, cukup login ulang). Agar bisa langsung menimpa, simpan `debug.keystore` sebagai secret `ANDROID_DEBUG_KEYSTORE_BASE64`.
+
+## Jadwal Les 2 (salinan terpisah untuk pengguna lain)
+Folder `les2/` adalah aplikasi yang sama, tetapi memakai tabel `jl2_*` dan akun login sendiri di project Supabase yang sama. Data dan akun kedua aplikasi tidak saling terlihat (dijaga oleh RLS, akun Jadwal Les 2 membawa tanda `app_metadata.app = "les2"`).
+- Alamat web: `/les2/` (https://nikokusuma.github.io/hmc/les2/).
+- APK: Releases, tag `apk2-latest`, berkas `JadwalLes2.apk` (id aplikasi `com.hmc.jadwalles2`, bisa dipasang berdampingan dengan APK pertama).
+- `les2/` dibuat otomatis dari `index.html` oleh `python3 bangun-les2.py`. Jalankan setelah mengubah `index.html`, lalu commit keduanya.
+- Akun baru Jadwal Les 2 dibuat dengan menambah pengguna di Supabase Auth (email `nama@les2.app`) dan mengisi App Metadata `{"app":"les2"}`. SQL: `supabase/jadwal-les2-skema.sql` dan `supabase/jadwal-les-5-pisahkan-akun.sql`.
