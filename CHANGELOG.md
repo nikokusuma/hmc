@@ -1,5 +1,8 @@
 # Riwayat versi Jadwal Les
 
+## 1.3.0 (30 Nov 2026)
+- Cek jadwal > Ganti jadwal: tombol "Ubah jam" untuk mengubah jam mulai sesi saja (tanggal dan durasi tetap), dengan pengecekan bentrok dan tombol kabari lewat WhatsApp.
+
 ## 1.2.0 (29 Nov 2026)
 - Jadwal Les 2: salinan terpisah di `les2/` dengan tabel `jl2_*` dan akun login sendiri (tidak bercampur dengan data lama), plus APK kedua.
 - Akun Jadwal Les 2 tidak bisa membaca data lama, dan sebaliknya.
