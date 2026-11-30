@@ -192,7 +192,7 @@ details.lipat summary{cursor:pointer;font-weight:700;padding:10px 2px}
 <div id="toast" aria-live="polite"></div>
 <script>
 'use strict';
-const VERSI='1.2.0';
+const VERSI='1.3.0';
 const SB='https://vbouwkhdaecalbyxvito.supabase.co';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZib3V3a2hkYWVjYWxieXh2aXRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyMTgxMzQsImV4cCI6MjExMDc5NDEzNH0.aggwVDTYpbCMAZL_5g6w-urC2OmkdsoFO0O36UYzJU8';
 const SK='jl_ses';
@@ -805,6 +805,21 @@ function hasilGanti(a,baris){
    +'<button type="button" class="btn blok" data-act="gSelesai">Selesai</button>');
   render(true);
 }
+ACT.jamBuka=el=>{
+  const a=S.cache.find(x=>x.id===el.dataset.id);if(!a)return;
+  G={asal:a,bagian:[],catatan:''};
+  bukaPanel('Ubah jam les','<div class="info">'+esc(sn(a.siswa_id))+', '+fmtTgl(a.tanggal)+'. Sekarang pukul '+hm(a.jam)+'-'+endT(a.jam,a.durasi)+' ('+fmtDur(a.durasi)+'). Tanggal dan durasi tidak berubah.</div>'
+   +'<form data-form="jamSimpan"><label class="f"><span class="n">Jam mulai baru</span><input type="time" name="jam" required value="'+hm(a.jam)+'"></label><button type="submit" class="btn blok">Simpan jam</button></form>');
+};
+FORM.jamSimpan=async f=>{
+  const a=G.asal,j=f.elements.jam.value;
+  if(!j)throw new Error('Isi jam mulai');
+  if(j===hm(a.jam))throw new Error('Jamnya sama dengan jam sebelumnya');
+  if(toMnt(j)+a.durasi>1440)throw new Error('Jam ditambah durasi melewati tengah malam');
+  const r=await patch('jl_sesi','id=eq.'+a.id+'&status=eq.terjadwal',{jam:j});
+  if(!r||!r.length)throw new Error('Sesi ini sudah tidak berstatus terjadwal, jamnya tidak bisa diubah');
+  hasilGanti(a,[fmtTgl(a.tanggal)+': jam les berubah menjadi pukul '+j+'-'+endT(j,a.durasi)]);
+};
 ACT.gWA=async el=>{const k=el.dataset.to;await kirimPesan(G.kepada[k][0],G.pesan[k],'ganti_jadwal',G.asal.siswa_id,k==='guru'?G.asal.guru_id:null,G.kepada[k][1])};
 ACT.gSelesai=()=>{tutupPanel();render(true)};
 
@@ -816,7 +831,7 @@ async function tampilGanti(){
     const l=await get('jl_sesi','select=*&siswa_id=eq.'+sid+'&tanggal=gte.'+dari+'&tanggal=lte.'+sampai+'&status=in.(terjadwal,izin,sakit,alpa)&order=tanggal.asc,jam.asc');
     S.cache=l;
     h+='<div class="bagian"><h2>Sesi yang bisa diganti</h2><span class="sub">14 hari lalu sampai 60 hari ke depan</span></div>';
-    h+=l.length?'<div class="list">'+l.map(x=>'<div class="row"><div class="rm"><div class="nama">'+fmtTgl(x.tanggal)+'</div><div class="sub">'+hm(x.jam)+'-'+endT(x.jam,x.durasi)+', '+fmtDur(x.durasi)+', '+esc(gn(x.guru_id))+'</div></div><div class="ra"><span class="stamp '+x.status+'">'+STATUS_LBL[x.status]+'</span><button type="button" class="btn ghost sm" data-act="gantiBuka" data-id="'+x.id+'">Ganti</button></div></div>').join('')+'</div>':'<div class="kosong">Tidak ada sesi yang bisa diganti pada rentang ini.</div>';
+    h+=l.length?'<div class="list">'+l.map(x=>'<div class="row"><div class="rm"><div class="nama">'+fmtTgl(x.tanggal)+'</div><div class="sub">'+hm(x.jam)+'-'+endT(x.jam,x.durasi)+', '+fmtDur(x.durasi)+', '+esc(gn(x.guru_id))+'</div></div><div class="ra"><span class="stamp '+x.status+'">'+STATUS_LBL[x.status]+'</span><button type="button" class="btn ghost sm" data-act="gantiBuka" data-id="'+x.id+'">Ganti</button>'+(x.status==='terjadwal'?'<button type="button" class="btn ghost sm" data-act="jamBuka" data-id="'+x.id+'">Ubah jam</button>':'')+'</div></div>').join('')+'</div>':'<div class="kosong">Tidak ada sesi yang bisa diganti pada rentang ini.</div>';
   }else h+='<div class="kosong">Pilih siswa untuk melihat sesi yang bisa diganti.</div>';
   const rw=await get('jl_sesi','select=*&status=eq.diganti&tanggal=gte.'+addDays(t0,-60)+'&order=tanggal.desc&limit=30'+(sid?'&siswa_id=eq.'+sid:''));
   const pg=await muatPenggantian(rw);
