@@ -192,7 +192,7 @@ details.lipat summary{cursor:pointer;font-weight:700;padding:10px 2px}
 <div id="toast" aria-live="polite"></div>
 <script>
 'use strict';
-const VERSI='1.3.0';
+const VERSI='1.4.0';
 const SB='https://vbouwkhdaecalbyxvito.supabase.co';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZib3V3a2hkYWVjYWxieXh2aXRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyMTgxMzQsImV4cCI6MjExMDc5NDEzNH0.aggwVDTYpbCMAZL_5g6w-urC2OmkdsoFO0O36UYzJU8';
 const SK='jl2_ses';
@@ -225,11 +225,11 @@ const tumpang=(a,b)=>toMnt(a.jam)<toMnt(b.jam)+b.durasi&&toMnt(b.jam)<toMnt(a.ja
 const bentrok=(a,b,global)=>+a.hari===+b.hari&&tumpang(a,b)&&(!!global||a.siswa_id===b.siswa_id||a.guru_id===b.guru_id);
 // rekap satu siswa dalam satu bulan. sesi = semua sesi bulan itu; now = 'YYYY-MM-DDTHH:MM'
 function hitung(sesi,s,set,now){
-  const r={hadirM:0,alpaM:0,planM:0,hadirU:0,alpaU:0,planU:0,hadir:0,izin:0,sakit:0,alpa:0,belum:0,n:0};
+  const r={hadirM:0,alpaM:0,planM:0,hadirU:0,alpaU:0,planU:0,hadir:0,izin:0,sakit:0,alpa:0,belum:0,n:0,nReg:0};
   for(const x of sesi){
     if(x.siswa_id!==s.id||x.status==='diganti'||x.status==='batal')continue;
     const u=x.durasi/(x.durasi_dasar||60);
-    r.n++;r.planM+=x.durasi;r.planU+=u;
+    r.n++;if(x.jenis!=='extra')r.nReg++;r.planM+=x.durasi;r.planU+=u;
     if(x.status==='hadir'){r.hadir++;r.hadirM+=x.durasi;r.hadirU+=u}
     else if(x.status==='alpa'){r.alpa++;r.alpaM+=x.durasi;r.alpaU+=u}
     else if(x.status==='izin')r.izin++;
@@ -238,7 +238,7 @@ function hitung(sesi,s,set,now){
   }
   const harga=+s.harga||0;
   const unit=s.bayar_jenis==='akhir'?r.hadirU+(set.alpa_ditagih?r.alpaU:0):r.planU;
-  const total=s.harga_jenis==='per_bulan'?(r.n>0?harga:0):Math.round(harga*unit);
+  const total=s.harga_jenis==='per_bulan'?(r.nReg>0?harga:0):Math.round(harga*unit);
   return Object.assign(r,{unit,total});
 }
 // </logic>
@@ -628,6 +628,7 @@ const kvSesi=x=>({siswa:sn(x.siswa_id),guru:gn(x.guru_id),hari:HARI[parseD(x.tan
 
 function catatanSesi(x,pg){
   const c=[];
+  if(x.jenis==='extra')c.push('Jam extra di luar jadwal');
   if(x.jenis==='pengganti'){const p=pg.find(p=>p.ke_sesi_id===x.id&&p.mode==='baru');c.push('Sesi pengganti'+(p&&p.asal?' untuk '+fmtTgl3(p.asal.tanggal):''))}
   pg.filter(p=>p.ke_sesi_id===x.id&&p.mode==='tambah').forEach(p=>c.push('Termasuk tambahan '+p.menit+' menit pengganti '+(p.asal?fmtTgl3(p.asal.tanggal):'sesi lain')));
   if(x.status==='diganti'){
@@ -658,7 +659,7 @@ function kartuSesi(x,pg,absen){
 
 async function pgCek(){
   const tabs=[['hari','Jadwal'],['absen','Absensi'],['ganti','Ganti jadwal'],['notif','Notifikasi']];
-  let h='<div class="ph"><h1>Cek jadwal</h1></div><div class="tab" role="tablist">'+tabs.map(t=>'<button type="button" role="tab" aria-selected="'+(S.sub===t[0])+'" data-act="sub" data-s="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+  let h='<div class="ph"><h1>Cek jadwal</h1><div class="acts"><button type="button" class="btn" data-act="extraBuka">'+IC.plus+' Jam extra</button></div></div><div class="tab" role="tablist">'+tabs.map(t=>'<button type="button" role="tab" aria-selected="'+(S.sub===t[0])+'" data-act="sub" data-s="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
   if(S.sub==='ganti')return h+await tampilGanti();
   if(S.sub==='notif')return h+await tampilNotif();
   return h+await tampilHari(S.sub==='absen');
@@ -823,6 +824,48 @@ FORM.jamSimpan=async f=>{
 ACT.gWA=async el=>{const k=el.dataset.to;await kirimPesan(G.kepada[k][0],G.pesan[k],'ganti_jadwal',G.asal.siswa_id,k==='guru'?G.asal.guru_id:null,G.kepada[k][1])};
 ACT.gSelesai=()=>{tutupPanel();render(true)};
 
+// ----- jam les extra (di luar jadwal mingguan) -----
+const guruSiswa=sid=>{const j=S.jadwal.find(x=>x.siswa_id===sid&&x.aktif);return j?j.guru_id:''};
+const dasarSiswa=sid=>{const j=S.jadwal.find(x=>x.siswa_id===sid&&x.aktif);return j?j.durasi:60};
+ACT.extraBuka=()=>{
+  const sid=S.gSiswa||'';
+  bukaPanel('Tambah jam les extra','<div class="info">Jam les di luar jadwal mingguan. Untuk siswa dengan harga per pertemuan, jam extra ikut dihitung dalam biaya. Untuk siswa dengan harga per bulan, biaya tidak berubah.</div>'
+   +'<form data-form="extraSimpan"><label class="f"><span class="n">Siswa</span><select name="siswa" required data-change="extraSiswa"><option value="">Pilih siswa</option>'+opsiSiswa(sid)+'</select></label>'
+   +'<label class="f"><span class="n">Guru pengajar</span><select name="guru" required><option value="">Pilih guru</option>'+opsiGuru(guruSiswa(sid))+'</select></label>'
+   +'<div class="dua"><label class="f"><span class="n">Tanggal</span><input type="date" name="tanggal" required value="'+(S.tgl||hariIni())+'"></label>'
+   +'<label class="f"><span class="n">Jam mulai</span><input type="time" name="jam" required value="15:00"></label></div>'
+   +'<label class="f"><span class="n">Durasi (menit)</span><input type="number" name="durasi" min="5" max="480" step="5" inputmode="numeric" required value="'+(sid?dasarSiswa(sid):60)+'"></label>'
+   +'<label class="f"><span class="n">Keterangan (opsional)</span><input type="text" name="catatan" maxlength="120" placeholder="Contoh: persiapan ulangan"></label>'
+   +'<button type="submit" class="btn blok">Simpan jam extra</button></form>');
+};
+INP.extraSiswa=el=>{
+  const f=el.form,sid=el.value;if(!f)return;
+  if(sid){f.elements.guru.value=guruSiswa(sid)||f.elements.guru.value;f.elements.durasi.value=dasarSiswa(sid)}
+};
+FORM.extraSimpan=async f=>{
+  const e=f.elements,sid=e.siswa.value,dur=+e.durasi.value;
+  if(!sid||!e.guru.value)throw new Error('Pilih siswa dan guru');
+  if(!e.tanggal.value||!e.jam.value)throw new Error('Isi tanggal dan jam mulai');
+  if(!(dur>=5))throw new Error('Durasi minimal 5 menit');
+  if(toMnt(e.jam.value)+dur>1440)throw new Error('Jam ditambah durasi melewati tengah malam');
+  const r=await post('jl2_sesi',[{siswa_id:sid,guru_id:e.guru.value,tanggal:e.tanggal.value,jam:e.jam.value,durasi:dur,durasi_dasar:dasarSiswa(sid),jenis:'extra',status:'terjadwal',catatan:e.catatan.value.trim()||null}]);
+  const x=r[0],s=sById(sid),g=gById(x.guru_id),info=fmtTgl(x.tanggal)+' pukul '+hm(x.jam)+'-'+endT(x.jam,x.durasi)+' ('+fmtDur(x.durasi)+')';
+  G={asal:x,bagian:[],catatan:''};
+  G.pesan={
+    siswa:'Halo '+s.nama+', ada jam les extra: '+info+'. Terima kasih. - '+lembaga(),
+    ortu:'Yth. orang tua/wali '+s.nama+', ada jam les extra: '+info+'. Terima kasih. - '+lembaga(),
+    guru:'Jam les extra: '+s.nama+', '+info+'. - '+lembaga()
+  };
+  G.kepada={siswa:[s.wa_siswa,s.nama],ortu:[s.wa_ortu,'orang tua '+s.nama],guru:[g.wa,g.nama]};
+  S.gSiswa=sid;
+  bukaPanel('Jam extra tersimpan','<div class="ok">'+esc(s.nama)+': '+esc(info)+'.</div>'
+   +'<div class="nama" style="margin-bottom:8px">Kabari lewat WhatsApp</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'
+   +['siswa','ortu','guru'].filter(k=>noWA(G.kepada[k][0])).map(k=>'<button type="button" class="btn ghost" data-act="eWA" data-to="'+k+'">Kirim ke '+(k==='ortu'?'orang tua':k)+'</button>').join('')+'</div>'
+   +'<button type="button" class="btn blok" data-act="gSelesai">Selesai</button>');
+  render(true);
+};
+ACT.eWA=async el=>{const k=el.dataset.to;await kirimPesan(G.kepada[k][0],G.pesan[k],'extra',G.asal.siswa_id,k==='guru'?G.asal.guru_id:null,G.kepada[k][1])};
+
 async function tampilGanti(){
   const sid=S.gSiswa||'',t0=hariIni(),dari=addDays(t0,-14),sampai=addDays(t0,60);
   let h='<label class="f"><span class="n">Siswa</span><select data-change="gSiswa"><option value="">Pilih siswa</option>'+opsiSiswa(sid)+'</select></label>';
@@ -842,7 +885,7 @@ async function tampilGanti(){
 INP.gSiswa=el=>{S.gSiswa=el.value;render(true)};
 
 // ----- notifikasi -----
-const TIPE_LBL={les_siswa:'Pengingat les ke siswa',les_guru:'Pengingat les ke guru',reminder:'Reminder ulangan atau PR',tagihan_akhir:'Tagihan akhir bulan',tagihan_awal:'Pengingat bayar awal bulan',ganti_jadwal:'Info ganti jadwal',manual:'Pesan manual',tes:'Pesan tes'};
+const TIPE_LBL={les_siswa:'Pengingat les ke siswa',les_guru:'Pengingat les ke guru',reminder:'Reminder ulangan atau PR',tagihan_akhir:'Tagihan akhir bulan',tagihan_awal:'Pengingat bayar awal bulan',ganti_jadwal:'Info ganti jadwal',extra:'Info jam les extra',manual:'Pesan manual',tes:'Pesan tes'};
 const ST_LBL={antri:['Diproses','a'],terkirim:['Terkirim','g'],gagal:['Gagal','m'],tidak_jelas:['Tidak jelas','']};
 async function tampilNotif(){
   const t0=hariIni();
@@ -924,7 +967,7 @@ ACT.lapDetail=el=>{
   let h='<div class="sub" style="margin-bottom:8px">'+(j==='akhir'?'Hadir':'Terjadwal')+' '+fmtDur(j==='akhir'?x.r.hadirM:x.r.planM)+' &middot; '+num(x.r.unit)+' pertemuan &middot; <b>'+rp(x.r.total)+'</b></div>';
   if(!l.length)h+='<div class="kosong">Tidak ada sesi pada '+fmtBulan(c.m)+'.</div>';
   else h+='<div class="tw"><table><thead><tr><th>Hari dan tanggal</th><th>Jam</th><th>Status</th><th class="r">Dihitung</th></tr></thead><tbody>'
-   +l.map(z=>'<tr><td>'+esc(fmtTgl(z.tanggal))+(z.jenis&&z.jenis!=='reguler'?'<div class="sub">Pengganti</div>':'')+'</td><td>'+hm(z.jam)+'-'+endT(z.jam,z.durasi)+'<div class="sub">'+fmtDur(z.durasi)+'</div></td><td><span class="stamp '+z.status+'">'+STATUS_LBL[z.status]+'</span></td><td class="r">'+(dihitung(z.status)?num(z.durasi/(z.durasi_dasar||60))+' pert.':'-')+'</td></tr>').join('')+'</tbody></table></div>';
+   +l.map(z=>'<tr><td>'+esc(fmtTgl(z.tanggal))+(z.jenis==='extra'?'<div class="sub">Jam extra</div>':z.jenis&&z.jenis!=='reguler'?'<div class="sub">Pengganti</div>':'')+'</td><td>'+hm(z.jam)+'-'+endT(z.jam,z.durasi)+'<div class="sub">'+fmtDur(z.durasi)+'</div></td><td><span class="stamp '+z.status+'">'+STATUS_LBL[z.status]+'</span></td><td class="r">'+(dihitung(z.status)?num(z.durasi/(z.durasi_dasar||60))+' pert.':'-')+'</td></tr>').join('')+'</tbody></table></div>';
   bukaPanel(x.s.nama+', '+fmtBulan(c.m),h);
 };
 ACT.lapKirim=async el=>{
