@@ -1,5 +1,9 @@
 # Riwayat versi Jadwal Les
 
+## 1.5.0 (30 Nov 2026)
+- Absensi: kolom keterangan per sesi (boleh kosong), tersimpan otomatis. Tampil di jadwal harian dan rincian laporan.
+- Database: kolom `keterangan` di sesi (migrasi `jadwal_les_9_keterangan_absensi`).
+
 ## 1.4.0 (30 Nov 2026)
 - Cek jadwal: tombol "Jam extra" untuk menambah jam les di luar jadwal mingguan. Jam extra ikut dihitung di biaya siswa per pertemuan, tidak mengubah biaya siswa per bulan.
 - Database: jenis sesi baru `extra` (migrasi `jadwal_les_8_jenis_sesi_extra`).
