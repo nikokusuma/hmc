@@ -1,5 +1,9 @@
 # Riwayat versi Jadwal Les
 
+## 1.4.0 (30 Nov 2026)
+- Cek jadwal: tombol "Jam extra" untuk menambah jam les di luar jadwal mingguan. Jam extra ikut dihitung di biaya siswa per pertemuan, tidak mengubah biaya siswa per bulan.
+- Database: jenis sesi baru `extra` (migrasi `jadwal_les_8_jenis_sesi_extra`).
+
 ## 1.3.0 (30 Nov 2026)
 - Cek jadwal > Ganti jadwal: tombol "Ubah jam" untuk mengubah jam mulai sesi saja (tanggal dan durasi tetap), dengan pengecekan bentrok dan tombol kabari lewat WhatsApp.
 
