@@ -145,6 +145,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--giok)}
 .kt.diganti .nama,.kt.batal .nama{text-decoration:line-through;color:var(--redup)}
 .kt .atas{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .kt .aksi{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kt .ket{margin-top:8px;min-height:40px;font-size:14px}
 .kt .cat{margin-top:6px;font-size:13px;color:var(--redup)}
 .stamp{display:inline-block;flex:none;font-weight:800;font-size:12px;line-height:1;padding:4px 7px;border:2px solid currentColor;border-radius:5px;transform:rotate(-3deg);box-shadow:inset 0 0 0 1.5px var(--putih),inset 0 0 0 3px currentColor;background:var(--putih)}
 .stamp.hadir{color:var(--giok)}.stamp.izin,.stamp.sakit{color:var(--biru)}.stamp.alpa{color:var(--seal)}
@@ -192,7 +193,7 @@ details.lipat summary{cursor:pointer;font-weight:700;padding:10px 2px}
 <div id="toast" aria-live="polite"></div>
 <script>
 'use strict';
-const VERSI='1.4.0';
+const VERSI='1.5.0';
 const SB='https://vbouwkhdaecalbyxvito.supabase.co';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZib3V3a2hkYWVjYWxieXh2aXRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyMTgxMzQsImV4cCI6MjExMDc5NDEzNH0.aggwVDTYpbCMAZL_5g6w-urC2OmkdsoFO0O36UYzJU8';
 const SK='jl_ses';
@@ -626,7 +627,7 @@ async function muatPenggantian(sesi){
 }
 const kvSesi=x=>({siswa:sn(x.siswa_id),guru:gn(x.guru_id),hari:HARI[parseD(x.tanggal).getDay()],tanggal:fmtTgl(x.tanggal).split(', ')[1],jam:hm(x.jam),durasi:fmtDur(x.durasi),lembaga:lembaga()});
 
-function catatanSesi(x,pg){
+function catatanSesi(x,pg,tampilKet=true){
   const c=[];
   if(x.jenis==='extra')c.push('Jam extra di luar jadwal');
   if(x.jenis==='pengganti'){const p=pg.find(p=>p.ke_sesi_id===x.id&&p.mode==='baru');c.push('Sesi pengganti'+(p&&p.asal?' untuk '+fmtTgl3(p.asal.tanggal):''))}
@@ -636,16 +637,18 @@ function catatanSesi(x,pg){
     if(to.length)c.push('Dipindah ke '+to.join(', '));
   }
   if(x.catatan)c.push(x.catatan);
+  if(tampilKet&&x.keterangan)c.push('Keterangan: '+x.keterangan);
   return c;
 }
 function kartuSesi(x,pg,absen){
-  const s=sById(x.siswa_id),g=gById(x.guru_id),cat=catatanSesi(x,pg);
+  const s=sById(x.siswa_id),g=gById(x.guru_id),cat=catatanSesi(x,pg,!absen);
   let aksi='';
   if(absen){
     if(x.status==='diganti')aksi='<div class="aksi"><button class="btn ghost sm" data-act="batalGanti" data-id="'+x.id+'">Batalkan penggantian</button></div>';
     else if(x.status==='batal')aksi='<div class="aksi"><button class="btn ghost sm" data-act="setStatus" data-id="'+x.id+'" data-s="terjadwal">Pulihkan sesi</button></div>';
     else aksi='<div class="abs" role="group" aria-label="Absensi '+esc(s.nama)+'">'+['hadir','izin','sakit','alpa'].map(k=>'<button type="button" class="s-'+k+'" aria-pressed="'+(x.status===k)+'" data-act="setStatus" data-id="'+x.id+'" data-s="'+k+'">'+STATUS_LBL[k]+'</button>').join('')+'</div>'
-      +'<div class="aksi">'+(BISA_GANTI.indexOf(x.status)>=0?'<button class="btn ghost sm" data-act="gantiBuka" data-id="'+x.id+'">Ganti jadwal</button>':'')+(x.status==='terjadwal'?'<button class="btn teks bahaya sm" data-act="setStatus" data-id="'+x.id+'" data-s="batal">Batalkan sesi</button>':'')+'</div>';
+      +'<div class="aksi">'+(BISA_GANTI.indexOf(x.status)>=0?'<button class="btn ghost sm" data-act="gantiBuka" data-id="'+x.id+'">Ganti jadwal</button>':'')+(x.status==='terjadwal'?'<button class="btn teks bahaya sm" data-act="setStatus" data-id="'+x.id+'" data-s="batal">Batalkan sesi</button>':'')+'</div>'
+      +'<input type="text" class="ket" maxlength="200" aria-label="Keterangan absensi '+esc(s.nama)+'" placeholder="Keterangan (boleh kosong)" value="'+esc(x.keterangan||'')+'" data-change="setKet" data-id="'+x.id+'">';
   }else{
     aksi='<div class="aksi">'+(noWA(s.wa_siswa)?'<button class="btn ghost sm" data-act="waSesi" data-id="'+x.id+'" data-to="siswa">Kirim ke siswa</button>':'')
       +(noWA(g.wa)?'<button class="btn ghost sm" data-act="waSesi" data-id="'+x.id+'" data-to="guru">Kirim ke guru</button>':'')
@@ -698,6 +701,12 @@ ACT.setStatus=async el=>{
   S.cap=st==='terjadwal'?null:x.id;
   await render(true);S.cap=null;
   if(st==='izin'||st==='sakit')toast(sn(x.siswa_id)+' '+st+'. Jadwal bisa diganti.',false,{label:'Ganti jadwal',fn:()=>bukaGanti(x.id)});
+};
+INP.setKet=async el=>{
+  const x=S.cache.find(s=>s.id===el.dataset.id);if(!x)return;
+  const v=el.value.trim()||null;if(v===(x.keterangan||null))return;
+  try{await patch('jl_sesi','id=eq.'+x.id,{keterangan:v});x.keterangan=v;toast(v?'Keterangan tersimpan':'Keterangan dihapus')}
+  catch(e){el.value=x.keterangan||'';throw e}
 };
 ACT.semuaHadir=async()=>{
   if(!confirm('Tandai semua sesi terjadwal pada '+fmtTgl(S.tgl)+' sebagai hadir?'))return;
@@ -967,7 +976,7 @@ ACT.lapDetail=el=>{
   let h='<div class="sub" style="margin-bottom:8px">'+(j==='akhir'?'Hadir':'Terjadwal')+' '+fmtDur(j==='akhir'?x.r.hadirM:x.r.planM)+' &middot; '+num(x.r.unit)+' pertemuan &middot; <b>'+rp(x.r.total)+'</b></div>';
   if(!l.length)h+='<div class="kosong">Tidak ada sesi pada '+fmtBulan(c.m)+'.</div>';
   else h+='<div class="tw"><table><thead><tr><th>Hari dan tanggal</th><th>Jam</th><th>Status</th><th class="r">Dihitung</th></tr></thead><tbody>'
-   +l.map(z=>'<tr><td>'+esc(fmtTgl(z.tanggal))+(z.jenis==='extra'?'<div class="sub">Jam extra</div>':z.jenis&&z.jenis!=='reguler'?'<div class="sub">Pengganti</div>':'')+'</td><td>'+hm(z.jam)+'-'+endT(z.jam,z.durasi)+'<div class="sub">'+fmtDur(z.durasi)+'</div></td><td><span class="stamp '+z.status+'">'+STATUS_LBL[z.status]+'</span></td><td class="r">'+(dihitung(z.status)?num(z.durasi/(z.durasi_dasar||60))+' pert.':'-')+'</td></tr>').join('')+'</tbody></table></div>';
+   +l.map(z=>'<tr><td>'+esc(fmtTgl(z.tanggal))+(z.jenis==='extra'?'<div class="sub">Jam extra</div>':z.jenis&&z.jenis!=='reguler'?'<div class="sub">Pengganti</div>':'')+'</td><td>'+hm(z.jam)+'-'+endT(z.jam,z.durasi)+'<div class="sub">'+fmtDur(z.durasi)+'</div></td><td><span class="stamp '+z.status+'">'+STATUS_LBL[z.status]+'</span>'+(z.keterangan?'<div class="sub">'+esc(z.keterangan)+'</div>':'')+'</td><td class="r">'+(dihitung(z.status)?num(z.durasi/(z.durasi_dasar||60))+' pert.':'-')+'</td></tr>').join('')+'</tbody></table></div>';
   bukaPanel(x.s.nama+', '+fmtBulan(c.m),h);
 };
 ACT.lapKirim=async el=>{
