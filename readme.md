@@ -35,3 +35,9 @@ Folder `les2/` adalah aplikasi yang sama, tetapi memakai tabel `jl2_*` dan akun 
 - APK: Releases, tag `apk2-latest`, berkas `JadwalLes2.apk` (id aplikasi `com.hmc.jadwalles2`, bisa dipasang berdampingan dengan APK pertama).
 - `les2/` dibuat otomatis dari `index.html` oleh `python3 bangun-les2.py`. Jalankan setelah mengubah `index.html`, lalu commit keduanya.
 - Akun baru Jadwal Les 2 dibuat dengan menambah pengguna di Supabase Auth (email `nama@les2.app`) dan mengisi App Metadata `{"app":"les2"}`. SQL: `supabase/jadwal-les2-skema.sql` dan `supabase/jadwal-les-5-pisahkan-akun.sql`.
+
+## Jadwal Les Siska
+Folder `siska/` adalah salinan ketiga: tabel `js_*`, akun `@siska.app` (`app_metadata.app = "siska"`), tabel terpisah dari dua aplikasi lain di project Supabase yang sama.
+- Alamat web: https://nikokusuma.github.io/hmc/siska/
+- APK: Releases, tag `apk-siska-latest`, berkas `JadwalLesSiska.apk` (id `com.hmc.jadwalsiska`).
+- Dibuat dari `index.html` oleh `python3 bangun-siska.py` (jalankan bersama `bangun-les2.py`). SQL: `supabase/jadwal-les-siska-skema.sql`.

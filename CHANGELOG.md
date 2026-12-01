@@ -1,5 +1,9 @@
 # Riwayat versi Jadwal Les
 
+## 1.6.0 (1 Des 2026)
+- Aplikasi baru Jadwal Les Siska: salinan terpisah di `siska/` dengan tabel `js_*`, akun login sendiri (@siska.app), dan APK ketiga. Tidak bercampur dengan Jadwal Les maupun Jadwal Les 2.
+- Database: migrasi `jadwal_siska_1..4` (tabel, fungsi, hak akses, isolasi).
+
 ## 1.5.0 (30 Nov 2026)
 - Absensi: kolom keterangan per sesi (boleh kosong), tersimpan otomatis. Tampil di jadwal harian dan rincian laporan.
 - Database: kolom `keterangan` di sesi (migrasi `jadwal_les_9_keterangan_absensi`).
