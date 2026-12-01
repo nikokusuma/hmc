@@ -193,7 +193,7 @@ details.lipat summary{cursor:pointer;font-weight:700;padding:10px 2px}
 <div id="toast" aria-live="polite"></div>
 <script>
 'use strict';
-const VERSI='1.6.0';
+const VERSI='1.7.0';
 const SB='https://vbouwkhdaecalbyxvito.supabase.co';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZib3V3a2hkYWVjYWxieXh2aXRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyMTgxMzQsImV4cCI6MjExMDc5NDEzNH0.aggwVDTYpbCMAZL_5g6w-urC2OmkdsoFO0O36UYzJU8';
 const SK='js_ses';
@@ -647,12 +647,12 @@ function kartuSesi(x,pg,absen){
     if(x.status==='diganti')aksi='<div class="aksi"><button class="btn ghost sm" data-act="batalGanti" data-id="'+x.id+'">Batalkan penggantian</button></div>';
     else if(x.status==='batal')aksi='<div class="aksi"><button class="btn ghost sm" data-act="setStatus" data-id="'+x.id+'" data-s="terjadwal">Pulihkan sesi</button></div>';
     else aksi='<div class="abs" role="group" aria-label="Absensi '+esc(s.nama)+'">'+['hadir','izin','sakit','alpa'].map(k=>'<button type="button" class="s-'+k+'" aria-pressed="'+(x.status===k)+'" data-act="setStatus" data-id="'+x.id+'" data-s="'+k+'">'+STATUS_LBL[k]+'</button>').join('')+'</div>'
-      +'<div class="aksi">'+(BISA_GANTI.indexOf(x.status)>=0?'<button class="btn ghost sm" data-act="gantiBuka" data-id="'+x.id+'">Ganti jadwal</button>':'')+(x.status==='terjadwal'?'<button class="btn teks bahaya sm" data-act="setStatus" data-id="'+x.id+'" data-s="batal">Batalkan sesi</button>':'')+'</div>'
+      +'<div class="aksi">'+(BISA_GANTI.indexOf(x.status)>=0?'<button class="btn ghost sm" data-act="gantiBuka" data-id="'+x.id+'">Ganti jadwal</button>':'')+(x.status==='terjadwal'?'<button class="btn ghost sm" data-act="jamBuka" data-id="'+x.id+'">Ubah jam</button>':'')+(x.status==='terjadwal'?'<button class="btn teks bahaya sm" data-act="setStatus" data-id="'+x.id+'" data-s="batal">Batalkan sesi</button>':'')+'</div>'
       +'<input type="text" class="ket" maxlength="200" aria-label="Keterangan absensi '+esc(s.nama)+'" placeholder="Keterangan (boleh kosong)" value="'+esc(x.keterangan||'')+'" data-change="setKet" data-id="'+x.id+'">';
   }else{
     aksi='<div class="aksi">'+(noWA(s.wa_siswa)?'<button class="btn ghost sm" data-act="waSesi" data-id="'+x.id+'" data-to="siswa">Kirim ke siswa</button>':'')
       +(noWA(g.wa)?'<button class="btn ghost sm" data-act="waSesi" data-id="'+x.id+'" data-to="guru">Kirim ke guru</button>':'')
-      +(BISA_GANTI.indexOf(x.status)>=0?'<button class="btn ghost sm" data-act="gantiBuka" data-id="'+x.id+'">Ganti jadwal</button>':'')+'</div>';
+      +(BISA_GANTI.indexOf(x.status)>=0?'<button class="btn ghost sm" data-act="gantiBuka" data-id="'+x.id+'">Ganti jadwal</button>':'')+(x.status==='terjadwal'?'<button class="btn ghost sm" data-act="jamBuka" data-id="'+x.id+'">Ubah jam</button>':'')+'</div>';
   }
   return '<div class="slot"><div class="t">'+hm(x.jam)+'<small>'+endT(x.jam,x.durasi)+'</small></div>'
    +'<div class="kt '+x.status+'"><div class="atas"><div style="min-width:0"><div class="nama">'+esc(s.nama)+'</div><div class="sub">'+esc(g.nama||'-')+', '+fmtDur(x.durasi)+'</div></div>'
