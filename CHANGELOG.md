@@ -1,5 +1,8 @@
 # Riwayat versi Jadwal Les
 
+## 1.7.0 (1 Des 2026)
+- Cek jadwal (Jadwal dan Absensi): tombol "Ubah jam" langsung di setiap sesi terjadwal. Berlaku di ketiga aplikasi (Jadwal Les, Les 2, Siska).
+
 ## 1.6.0 (1 Des 2026)
 - Aplikasi baru Jadwal Les Siska: salinan terpisah di `siska/` dengan tabel `js_*`, akun login sendiri (@siska.app), dan APK ketiga. Tidak bercampur dengan Jadwal Les maupun Jadwal Les 2.
 - Database: migrasi `jadwal_siska_1..4` (tabel, fungsi, hak akses, isolasi).

@@ -1,6 +1,6 @@
 // Service worker Jadwal Les: kerangka aplikasi tersimpan agar cepat terbuka.
 // Data (Supabase) tidak pernah disimpan di sini, jadi hasilnya selalu sama dengan versi lain.
-const V = 'jadwal-siska-v1.6.0';
+const V = 'jadwal-siska-v1.7.0';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
