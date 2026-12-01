@@ -1,6 +1,6 @@
 // Service worker Jadwal Les: kerangka aplikasi tersimpan agar cepat terbuka.
 // Data (Supabase) tidak pernah disimpan di sini, jadi hasilnya selalu sama dengan versi lain.
-const V = 'jadwal-les-v1.2.0';
+const V = 'jadwal-les-v1.6.0';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -20,6 +20,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;   // Supabase dan layanan lain langsung ke jaringan
   if (u.pathname.includes('/les2/')) return;  // Jadwal Les 2 punya service worker sendiri
+  if (u.pathname.includes('/siska/')) return;  // Jadwal Les Siska punya service worker sendiri
   // Halaman utama: jaringan dulu supaya pembaruan langsung terlihat, cadangan dari cache saat offline.
   if (r.mode === 'navigate' || u.pathname.endsWith('/index.html')) {
     e.respondWith(

@@ -8,6 +8,7 @@ on:
       - 'manifest.webmanifest'
       - 'icon-*.png'
       - 'les2/**'
+      - 'siska/**'
       - 'apk/**'
       - '.github/workflows/build-apk.yml'
   push:
@@ -17,6 +18,7 @@ on:
       - 'manifest.webmanifest'
       - 'icon-*.png'
       - 'les2/**'
+      - 'siska/**'
       - 'apk/**'
       - '.github/workflows/build-apk.yml'
 
@@ -44,6 +46,11 @@ jobs:
             app_name: Jadwal Les 2
             berkas: JadwalLes2.apk
             tag: apk2-latest
+          - web: siska
+            app_id: com.hmc.jadwalsiska
+            app_name: Jadwal Les Siska
+            berkas: JadwalLesSiska.apk
+            tag: apk-siska-latest
     steps:
       - uses: actions/checkout@v4
 
